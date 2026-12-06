@@ -1,9 +1,9 @@
 name: Deploy Terraform Infrastructure on Azure
 
+run-name: ${{ github.actor }} is testing out GitHub Actions 🚀
+
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
