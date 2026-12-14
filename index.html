@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VirtualNetworks | Omer Abdul Rehman</title>
+<meta name="description" content="Terraform for an Azure hub-and-spoke network. Networks and VMs are entries in a map, so adding a spoke means adding a few lines of data and no new resources.">
+<link rel="canonical" href="https://consultomer.github.io/VirtualNetworks/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VirtualNetworks">
+<meta property="og:description" content="Terraform for an Azure hub-and-spoke network. Networks and VMs are entries in a map, so adding a spoke means adding a few lines of data and no new resources.">
+<meta property="og:url" content="https://consultomer.github.io/VirtualNetworks/">
+<link rel="icon" type="image/svg+xml" href="https://consultomer.github.io/assets/icons/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="https://consultomer.github.io/" aria-label="Omer Abdul Rehman, home">OAR</a>
+  <nav aria-label="Site"><a href="https://consultomer.github.io/#projects">All projects</a><a href="https://github.com/consultomer/VirtualNetworks">GitHub</a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+  <h1>VirtualNetworks</h1>
+  <p class="lede">Terraform for an Azure hub-and-spoke network. Networks and VMs are entries in a map, so adding a spoke means adding a few lines of data and no new resources.</p>
+  <p class="stack">Terraform, Azure Virtual Network Manager, VPN Gateway, GitHub Actions</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/consultomer/VirtualNetworks">View source</a>
+    <a class="btn" href="https://github.com/consultomer/VirtualNetworks/blob/main/README.md">Read the docs</a>
+  </div>
+<figure class="visual"><div class="panel scroll" tabindex="0" role="group" aria-label="Network diagram"><svg viewBox="0 0 880 412" style="min-width:720px;width:100%;display:block" role="img" aria-label="Hub network 10.0.0.0/16 with a VPN gateway, connected to three spoke networks, each with one test VM"><rect x="8" y="188" width="864" height="216" rx="12" fill="none" stroke="#9aa4b6" stroke-dasharray="5 6" opacity=".55"/><text x="24" y="390" fill="#9aa4b6" font-size="13">network group: spokes-group</text><path d="M440 132 V156 H140 V236" fill="none" stroke="#00d4ff" stroke-width="1.5"/><path d="M440 132 V156 H440 V236" fill="none" stroke="#00d4ff" stroke-width="1.5"/><path d="M440 132 V156 H740 V236" fill="none" stroke="#00d4ff" stroke-width="1.5"/><path d="M260 316 H320 M560 316 H620" stroke="#9aa4b6" stroke-width="1.5"/><rect x="270" y="16" width="340" height="116" rx="10" fill="#0a0f1e" stroke="#00d4ff" stroke-width="1.5"/><text x="292" y="48" fill="#f0f4ff" font-size="17" font-weight="500">HubVnet</text><text x="292" y="72" fill="#9aa4b6" font-size="13">10.0.0.0/16</text><text x="292" y="106" fill="#00d4ff" font-size="13">VPN gateway in 10.0.1.0/24</text><rect x="20" y="236" width="240" height="130" rx="10" fill="#0a0f1e" stroke="rgba(255,255,255,.25)"/><text x="40" y="270" fill="#f0f4ff" font-size="15" font-weight="500">CoreServicesVnet</text><text x="40" y="294" fill="#9aa4b6" font-size="13">10.1.0.0/16</text><text x="40" y="336" fill="#00d4ff" font-size="13">TestVM1</text><rect x="320" y="236" width="240" height="130" rx="10" fill="#0a0f1e" stroke="rgba(255,255,255,.25)"/><text x="340" y="270" fill="#f0f4ff" font-size="15" font-weight="500">ManufacturingVnet</text><text x="340" y="294" fill="#9aa4b6" font-size="13">10.2.0.0/16</text><text x="340" y="336" fill="#00d4ff" font-size="13">TestVM2</text><rect x="620" y="236" width="240" height="130" rx="10" fill="#0a0f1e" stroke="rgba(255,255,255,.25)"/><text x="640" y="270" fill="#f0f4ff" font-size="15" font-weight="500">ResearchVnet</text><text x="640" y="294" fill="#9aa4b6" font-size="13">10.3.0.0/16</text><text x="640" y="336" fill="#00d4ff" font-size="13">TestVM3</text></svg></div><figcaption>The default topology. Spokes connect to the hub and, inside the network group, directly to each other.</figcaption></figure>
+</div></div>
+<section><div class="wrap">
+<h2>Adding a spoke</h2>
+<p>Add an entry to the <code>vnets</code> variable. Terraform creates the network and its subnets, and enrolls every network except the hub in the Virtual Network Manager group.</p>
+<pre tabindex="0"><code>SalesVnet = {
+  address_space = ["10.4.0.0/16"]
+  location      = "East US"
+  subnets = {
+    subnet1 = {
+      name             = "subnet1"
+      address_prefixes = ["10.4.0.0/24"]
+    }
+  }
+}</code></pre>
+</div></section>
+<section><div class="wrap">
+<h2>What gets created</h2>
+<ul class="list">
+  <li><h3>Network Manager</h3><p>Holds the hub-and-spoke connectivity configuration and deploys it to the region.</p></li>
+  <li><h3>Hub gateway</h3><p>A route-based VPN gateway (<code>VpnGw1</code>) with a static public IP, ready for a site-to-site connection.</p></li>
+  <li><h3>Test VMs</h3><p>One Windows VM per spoke, each with its own network interface and security group, for checking connectivity.</p></li>
+  <li><h3>Remote state</h3><p>Stored in an Azure Storage account.</p></li>
+</ul>
+</div></section>
+<section><div class="wrap">
+<h2>Deploying it</h2>
+<p>Put your own subscription ID in <code>main.tf</code> and your storage account in <code>terraform.tf</code>. Replace the placeholder VM password too, and limit who can reach RDP before you use this for anything beyond a lab.</p>
+<pre tabindex="0"><code>az login
+terraform init
+terraform plan
+terraform apply
+
+<span class="c"># The gateway and VMs are billed while they exist</span>
+terraform destroy</code></pre>
+<p>The same steps are available as a manually started GitHub Actions workflow.</p>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Built by <a href="https://consultomer.github.io/">Omer Abdul Rehman</a></span><span><a href="https://github.com/consultomer/VirtualNetworks/issues">Report an issue</a></span></div></footer>
+</body>
+</html>
